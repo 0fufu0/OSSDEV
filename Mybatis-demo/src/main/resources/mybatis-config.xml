@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <!-- MyBatis配置文件 -->
+    <!-- SSM整合后，数据源由Spring管理；但为了支持原生MyBatis测试，保留environments配置 -->
+    
+    <settings>
+        <!-- 开启驼峰命名自动映射 -->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+        <!-- 开启二级缓存 -->
+        <setting name="cacheEnabled" value="true"/>
+    </settings>
+
+    <!-- 
+        注意：typeAliases 由 Spring 的 SqlSessionFactoryBean 配置
+        在 SSM 整合环境下，以下配置仅用于原生 MyBatis 测试
+        生产环境由 Spring applicationContext.xml 管理
+    -->
+    
+    <!-- 数据库环境配置（仅用于原生MyBatis测试，Spring环境会忽略） -->
+    <environments default="development">
+        <environment id="development">
+            <transactionManager type="JDBC"/>
+            <dataSource type="POOLED">
+                <property name="driver" value="com.mysql.cj.jdbc.Driver"/>
+                <property name="url" value="jdbc:mysql://localhost:3307/mybatis_demo?useSSL=false&amp;useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=Asia/Shanghai"/>
+                <property name="username" value="root"/>
+                <property name="password" value="39725135Lr"/>
+            </dataSource>
+        </environment>
+    </environments>
+
+    <!-- 
+        Mapper映射文件配置（仅用于原生MyBatis测试）
+        SSM环境下由 Spring 的 SqlSessionFactoryBean.mapperLocations 配置
+        为避免重复加载，这里添加类型别名和Mapper配置
+    -->
+    <typeAliases>
+        <package name="com.Mybatis.pojo"/>
+    </typeAliases>
+    
+    <mappers>
+        <mapper resource="com/Mybatis/mapper/UserMapper.xml"/>
+        <mapper resource="com/Mybatis/mapper/BrandMapper.xml"/>
+        <mapper resource="com/Mybatis/mapper/RelationMapper.xml"/>
+    </mappers>
+</configuration>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.Mybatis.mapper.RelationMapper">
+
+    <select id="selectByUserId" resultType="com.Mybatis.pojo.Relation">
+        select * from relation where user_id = #{userId}
+    </select>
+
+    <select id="selectUserIdsByBrandId" resultType="int">
+        select user_id from relation where brand_id = #{brandId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into relation(user_id, brand_id)
+        values (#{userId}, #{brandId})
+    </insert>
+
+    <update id="updateByUserId">
+        update relation
+        set brand_id = #{brandId}
+        where user_id = #{userId}
+    </update>
+
+    <delete id="deleteByUserId">
+        delete from relation where user_id = #{userId}
+    </delete>
+
+    <delete id="deleteByBrandId">
+        delete from relation where brand_id = #{brandId}
+    </delete>
+</mapper>

@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    namespace:名称空间
+-->
+<mapper namespace="com.Mybatis.mapper.BrandMapper">
+    <!--
+        数据库表的字段名称 和 实体类的属性名称不一样，则不能自动封装数据
+            1.起别名(as)
+            2.使用sql片段
+            3.resultMap:定义<resultMap>标签， 使用resultMap属性替换resultType属性
+    -->
+    <!--
+        id:唯一标识
+        type:映射的类型，支持别名
+    -->
+    <resultMap id="brandResultMap" type="brand">
+        <!--
+            id:完成主键字段的映射
+                column:表的列名（数据库中的名称）
+                property:实体类的属性名（自己定义的类中的名称）
+            result:完成一段字段的映射
+                column:表的列名
+                property:实体类的属性名
+        -->
+        <result column="brand_name" property="brandName"/>
+        <result column="company_name" property="companyName"/>
+    </resultMap>
+
+    <!--
+        以下为查询
+    -->
+
+    <select id="selectAll" resultMap="brandResultMap">
+        select *
+        from tb_brand;
+    </select>
+    <!--
+        sql片段(不灵活)
+    -->
+<!--    <sql id="brand_column">-->
+<!--        id, brand_name as brandName, company_name as companyName, ordered, description, status-->
+<!--    </sql>-->
+<!--    <select id="selectAll" resultType="brand">-->
+<!--        select-->
+<!--        <include refid="brand_column"/>-->
+<!--        from tb_brand;-->
+<!--    </select>-->
+    <!--
+        参数占位符：
+            #{}:会将其替换为?，为防止SQL注入
+            ${}：拼sql，会存在SQL注入问题
+          使用时机：参数传递时使用#{}，表名或列名不固定时使用${}
+        参数类型：parameterType：可以省略
+        特殊字符处理:1.转义字符；2.CDATA区
+    -->
+    <select id="selectById" parameterType="int"  resultMap="brandResultMap">
+        select *
+        from tb_brand where id = #{id};
+    </select>
+<!--    <select id="selectById" parameterType="int"  resultType="com.Mybatis.pojo.Brand">-->
+<!--        select *-->
+<!--        from tb_brand where id-->
+<!--        <![CDATA[-->
+<!--            <-->
+<!--        ]]>-->
+<!--        #{id};-->
+<!--    </select>-->
+
+    <!--条件查询-->
+<!--    <select id="selectByCondition" resultMap="brandResultMap">-->
+<!--        select *-->
+<!--        from tb_brand-->
+<!--        where-->
+<!--            status = #{status}-->
+<!--        and company_name like #{companyName}-->
+<!--        and brand_name like #{brandName}-->
+<!--    </select>-->
+
+    <!--
+        动态条件查询(多条件)
+            if；条件判断
+                test；逻辑表达式
+            问题：若除去第一个判断条件，则sql语句变为...where and...，显然不符合语法规范
+                解决：1.把第一个判断条件设置成恒等式(如：1=1)，并将之后所有条件前加and
+                     2.通过<where>标签代替where关键字，<where>标签检测第一个条件，如果有and则自动去除
+    -->
+    <select id="selectByCondition" resultMap="brandResultMap">
+        select *
+        from tb_brand
+        /*where 1=1*/
+        <where>
+            <if test="status != null">
+                status = #{status}
+            </if>
+            <if test="companyName != null and companyName != '' ">
+                and company_name like #{companyName}
+            </if>
+            <if test="brandName != null and brandName != '' ">
+                and brand_name like #{brandName}
+            </if>
+        </where>
+    </select>
+
+    <!--单条件动态查询-->
+<!--    <select id="selectByConditionSingle" resultMap="brandResultMap">-->
+<!--        select *-->
+<!--        from tb_brand-->
+<!--        where-->
+<!--            <choose>&lt;!&ndash;相当于switch&ndash;&gt;-->
+<!--                <when test="status != null">&lt;!&ndash;相当于case&ndash;&gt;-->
+<!--                    status = #{status}-->
+<!--                </when>-->
+<!--                <when test="companyName != null and companyName != ''">&lt;!&ndash;相当于case&ndash;&gt;-->
+<!--                    company_name like #{companyName}-->
+<!--                </when>-->
+<!--                <when test="brandName != null and brandName != ''">&lt;!&ndash;相当于case&ndash;&gt;-->
+<!--                    brand_name like #{brandName}-->
+<!--                </when>-->
+<!--                <otherwise>-->
+<!--                    1=1-->
+<!--                </otherwise>-->
+<!--            </choose>-->
+<!--    </select>-->
+
+    <!--使用<where>标签从而避免用户选项不在case中的场景-->
+    <select id="selectByConditionSingle" resultMap="brandResultMap">
+        select *
+        from tb_brand
+        <where>
+            <choose><!--相当于switch-->
+                <when test="status != null"><!--相当于case-->
+                    status = #{status}
+                </when>
+                <when test="companyName != null and companyName != ''"><!--相当于case-->
+                    company_name like #{companyName}
+                </when>
+                <when test="brandName != null and brandName != ''"><!--相当于case-->
+                    brand_name like #{brandName}
+                </when>
+            </choose>
+        </where>
+    </select>
+
+
+    <!--
+        以下为添加功能
+    -->
+
+    <!--主键返回 useGeneratedKeys="true" keyProperty="id" -->
+    <insert id="add" useGeneratedKeys="true" keyProperty="id">
+        insert into tb_brand(brand_name, company_name, ordered, description, status)
+        values(#{brandName}, #{companyName}, #{ordered}, #{description}, #{status})
+    </insert>
+
+    <!--
+        以下实现全部修改功能（set语句）和动态修改功能（在set语句中添加if判断）
+    -->
+    <!--全部修改-->
+<!--    <update id="update">-->
+<!--        update tb_brand-->
+<!--        set brand_name = #{brandName},-->
+<!--            company_name = #{companyName},-->
+<!--            ordered = #{ordered},-->
+<!--            description = #{description},-->
+<!--            status = #{status}-->
+<!--        where id =#{id};-->
+<!--    </update>-->
+
+    <!--
+        动态修改；使用<set>标签解决了所有数据都不修改则最终只有set导致语法错误、最后一个不改导致多逗号的问题
+    -->
+    <update id="update">
+        update tb_brand
+        <set>
+            <if test="brandName != null and brandName != '' ">
+                brand_name = #{brandName},
+            </if>
+            <if test="companyName != null and companyName != '' ">
+                company_name = #{companyName},
+            </if>
+            <if test="ordered != null">
+                ordered = #{ordered},
+            </if>
+            <if test="description != null and description != '' ">
+                description = #{description},
+            </if>
+            <if test="status !=null">
+                status = #{status}
+            </if>
+        </set>
+        where id =#{id};
+    </update>
+
+    <!--
+        以下实现删除功能
+    -->
+    <delete id="deleteById">
+        delete from tb_brand where id = #{id};
+    </delete>
+    <!--
+        批量删除：mybatis会将数组的参数，封装为一个Map集合，集合中包含key和value,
+                默认key为array，value就是对应的数组(即collection在默认时必须为"array")
+                也可用@Param注解，改变map集合的默认名称
+                "separator"可设置占位符之间的分隔符
+    -->
+    <!--在直接创建软件包时，路径要写为com/Mybatis/mapper/...-->
+    <delete id="deleteByIds">
+        delete from tb_brand where id
+        in(
+            <foreach collection="ids" item="id" separator="," >
+                #{id}
+            </foreach>
+        );
+    </delete>
+
+</mapper>

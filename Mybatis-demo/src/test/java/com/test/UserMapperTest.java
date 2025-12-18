@@ -1,0 +1,41 @@
+package com.test;
+
+import com.Mybatis.mapper.UserMapper;
+import com.Mybatis.pojo.User;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+import org.junit.Test;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+
+public class UserMapperTest {
+    @Test
+    public void testSelect() throws IOException {
+
+        //获取SqlSessionFactory
+        String resource = "mybatis-config.xml";
+        InputStream inputStream = Resources.getResourceAsStream(resource);
+        SqlSessionFactory sqlSessionFactory = new SqlSessionFactoryBuilder().build(inputStream);
+
+        //获取SqlSession对象
+        SqlSession sqlSession = sqlSessionFactory.openSession();
+
+        //获取Mapper接口的代理对象
+        UserMapper userMapper=sqlSession.getMapper(UserMapper.class);
+
+        //执行方法
+        String username = "李四";
+        String password = "234";
+
+        User user = userMapper.select(username,password);
+
+        System.out.println(user);
+
+        //释放资源
+        sqlSession.close();
+    }
+}
